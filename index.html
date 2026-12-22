@@ -1,0 +1,2596 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>План недели · Лев (v8)</title>
+  <script async src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card: #131a26;
+      --card-2: #182131;
+      --input: #0e1420;
+      --border: #1e293b;
+      --border-hi: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --green-bd: rgba(16, 185, 129, 0.35);
+      --cyan: #06b6d4;
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --amber-bd: rgba(245, 158, 11, 0.35);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.14);
+      --red-bd: rgba(239, 68, 68, 0.35);
+      --blue: #3b82f6;
+      --blue-bg: rgba(59, 130, 246, 0.14);
+      --blue-bd: rgba(59, 130, 246, 0.35);
+      --purple: #a855f7;
+      --purple-bg: rgba(168, 85, 247, 0.14);
+      --purple-bd: rgba(168, 85, 247, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .wrap { max-width: 1380px; margin: 0 auto; padding: 0 14px; }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(11, 15, 23, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 11px 0;
+    }
+    .h-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .h-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .v-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(6, 182, 212, 0.22));
+      border: 1px solid rgba(16, 185, 129, 0.55);
+      color: #6ee7b7;
+    }
+    .save-pill {
+      font-size: 11.5px;
+      color: #34d399;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .save-pill.warn { color: #fcd34d; }
+    .save-pill.err { color: #fca5a5; }
+    .h-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border-radius: 10px;
+      border: 1px solid var(--border-hi);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: 0.15s ease;
+    }
+    button:hover { background: #222e44; border-color: #475569; }
+    .btn-green {
+      background: var(--green);
+      border-color: var(--green);
+      color: #042419;
+      font-weight: 700;
+    }
+    .btn-green:hover { background: #34d399; }
+    .btn-cyan {
+      background: rgba(6, 182, 212, 0.16);
+      border-color: rgba(6, 182, 212, 0.42);
+      color: #67e8f9;
+    }
+    .btn-cyan:hover { background: rgba(6, 182, 212, 0.26); }
+    .btn-amber {
+      background: var(--amber-bg);
+      border-color: var(--amber-bd);
+      color: #fcd34d;
+    }
+    .btn-amber:hover { background: rgba(245, 158, 11, 0.24); }
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .btn-ghost:hover { color: #fff; background: var(--card-2); }
+    .btn-danger {
+      background: var(--red-bg);
+      border-color: var(--red-bd);
+      color: #fca5a5;
+    }
+    .btn-sm { padding: 4px 9px; font-size: 11.5px; border-radius: 8px; }
+    .btn-xs { padding: 2px 7px; font-size: 11px; border-radius: 6px; }
+
+    /* Week Bar */
+    .week-bar {
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .week-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .w-pill {
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .w-pill.active {
+      background: var(--blue-bg);
+      border-color: var(--blue-bd);
+      color: #93c5fd;
+    }
+
+    .h-filters {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .pill.active {
+      background: var(--green-bg);
+      border-color: var(--green-bd);
+      color: #6ee7b7;
+      font-weight: 700;
+    }
+
+    main { padding: 16px 0 64px; display: flex; flex-direction: column; gap: 16px; }
+
+    /* Setup Banner */
+    .setup-banner {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.14), rgba(16, 185, 129, 0.12));
+      border: 1px solid var(--blue-bd);
+      border-radius: 14px;
+      padding: 12px 15px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .panel-head {
+      padding: 12px 16px;
+      background: #161f2e;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .panel-title { margin: 0; font-size: 15px; font-weight: 700; }
+    .panel-sub { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .panel-body { padding: 14px 16px; }
+    .hidden { display: none !important; }
+
+    /* Team Grid */
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 10px;
+    }
+    .team-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .team-card.checked {
+      border-color: var(--green-bd);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.08), var(--card-2));
+    }
+    .team-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+    .team-name { font-weight: 700; font-size: 13.5px; color: #fff; }
+    .team-role { font-size: 11px; color: var(--muted); }
+    .st-select {
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hi);
+      background: var(--input);
+      color: #fff;
+      cursor: pointer;
+    }
+    .st-work { background: var(--blue-bg); border-color: var(--blue-bd); color: #93c5fd; }
+    .st-wait { background: var(--amber-bg); border-color: var(--amber-bd); color: #fcd34d; }
+    .st-ok { background: var(--green-bg); border-color: var(--green-bd); color: #6ee7b7; }
+    .st-urg { background: var(--red-bg); border-color: var(--red-bd); color: #fca5a5; }
+
+    .lbl { font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--dim); font-weight: 700; }
+    .in-line {
+      width: 100%;
+      background: rgba(11, 15, 23, 0.65);
+      border: 1px solid transparent;
+      border-radius: 7px;
+      padding: 4px 7px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+    }
+    .in-line:hover { border-color: var(--border-hi); }
+    .in-line:focus { outline: none; border-color: var(--green); background: var(--input); }
+
+    /* Recurring Bar */
+    .rec-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+    }
+    .rec-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 7px;
+    }
+    .rec-when { font-size: 11px; font-weight: 700; color: #67e8f9; text-transform: uppercase; }
+    .rec-desc { font-size: 12.5px; font-weight: 600; color: #fff; }
+
+    /* Tabs */
+    .tabs-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 7px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .tab-btn.active {
+      background: var(--card-2);
+      border-color: var(--border-hi);
+      color: #fff;
+    }
+
+    /* Days Grid */
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 480px) { .days-grid { grid-template-columns: 1fr; } }
+
+    .day-col {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .day-col.wknd { border-color: var(--purple-bd); }
+    .day-col.today { border-color: var(--cyan); box-shadow: 0 0 0 1px rgba(6, 182, 212, 0.25); }
+    .day-head {
+      padding: 12px 14px;
+      background: #161f2e;
+      border-bottom: 1px solid var(--border);
+    }
+    .day-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .day-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .badges { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--green-bg);
+      color: #6ee7b7;
+      border: 1px solid var(--green-bd);
+    }
+    .badge.warn { background: var(--amber-bg); color: #fcd34d; border-color: var(--amber-bd); }
+    .badge.over { background: var(--red-bg); color: #fca5a5; border-color: var(--red-bd); }
+    .badge.neutral { background: var(--card-2); color: #cbd5e1; border-color: var(--border-hi); }
+    .badge.cyan { background: rgba(6, 182, 212, 0.16); color: #67e8f9; border-color: rgba(6, 182, 212, 0.45); }
+
+    .bar-bg {
+      height: 6px;
+      background: var(--input);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .bar-fill { height: 100%; background: var(--green); transition: width 0.2s; }
+    .bar-fill.warn { background: var(--amber); }
+    .bar-fill.over { background: var(--red); }
+
+    .warn-box {
+      margin-top: 8px;
+      padding: 6px 9px;
+      border-radius: 8px;
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-bd);
+      color: #fde68a;
+      font-size: 11.5px;
+    }
+
+    .day-body { padding: 12px; display: flex; flex-direction: column; gap: 9px; }
+
+    /* Task Card */
+    .t-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .t-card:hover { border-color: var(--border-hi); }
+    .t-card.done { opacity: 0.6; }
+    .t-card.flash { border-color: var(--green); box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.35); }
+    .t-main { display: flex; align-items: flex-start; gap: 9px; }
+    .cb {
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      margin-top: 1px;
+      border-radius: 6px;
+      border: 1.5px solid #475569;
+      background: var(--input);
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cb:checked { background: var(--green); border-color: var(--green); }
+    .cb:checked::after { content: "✓"; color: #042419; font-weight: 800; font-size: 13px; }
+    .t-title { font-size: 13.5px; font-weight: 600; color: #fff; word-break: break-word; }
+    .t-card.done .t-title { text-decoration: line-through; color: var(--muted); }
+
+    .t-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 5px; }
+    .tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1.5px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border-hi);
+      background: var(--input);
+      color: #cbd5e1;
+    }
+    .tag-fire { background: var(--red-bg); border-color: var(--red-bd); color: #fca5a5; }
+    .tag-money { background: var(--green-bg); border-color: var(--green-bd); color: #6ee7b7; }
+    .tag-partner { background: var(--blue-bg); border-color: var(--blue-bd); color: #93c5fd; }
+    .tag-control { background: var(--amber-bg); border-color: var(--amber-bd); color: #fcd34d; }
+    .tag-personal { background: var(--purple-bg); border-color: var(--purple-bd); color: #d8b4fe; }
+    .tag-opt { background: rgba(148, 163, 184, 0.14); border-color: rgba(148, 163, 184, 0.3); color: #94a3b8; }
+    .tag-buf { background: rgba(6, 182, 212, 0.14); border-color: rgba(6, 182, 212, 0.35); color: #67e8f9; }
+    .tag-tg { background: rgba(59, 130, 246, 0.16); border-color: rgba(59, 130, 246, 0.4); color: #93c5fd; }
+
+    .min-wrap {
+      display: inline-flex;
+      align-items: center;
+      background: var(--input);
+      border: 1px solid var(--border-hi);
+      border-radius: 7px;
+      padding: 1px 5px;
+      font-size: 11.5px;
+    }
+    .min-in {
+      width: 38px;
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .min-in:focus { outline: none; }
+
+    .note-box {
+      background: rgba(11, 15, 23, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+    .note-ta {
+      width: 100%;
+      min-height: 54px;
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 12.5px;
+      line-height: 1.4;
+      resize: vertical;
+    }
+    .note-ta:focus { outline: none; color: #fff; }
+
+    .t-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding-top: 4px;
+      border-top: 1px dashed var(--border);
+    }
+    .mini-sel {
+      background: var(--input);
+      border: 1px solid var(--border-hi);
+      color: #cbd5e1;
+      border-radius: 7px;
+      padding: 3px 6px;
+      font-size: 11px;
+      font-family: inherit;
+    }
+
+    .pers-sub {
+      margin-top: 4px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .pers-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #d8b4fe;
+    }
+
+    /* Bottom 2-Column Analytical Grid */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 1024px) { .bottom-grid { grid-template-columns: 1fr; } }
+
+    .tbl-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; min-width: 500px; }
+    th {
+      background: #0e1420;
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      padding: 9px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    td { padding: 8px 10px; border-bottom: 1px solid var(--border); font-size: 12.5px; }
+    tr:last-child td { border-bottom: none; }
+    .num-in {
+      width: 100%;
+      background: var(--input);
+      border: 1px solid var(--border-hi);
+      border-radius: 7px;
+      padding: 5px 7px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .num-in:focus { outline: none; border-color: var(--green); }
+
+    .vision-box {
+      margin-top: 12px;
+      background: var(--card-2);
+      border: 1px solid var(--border-hi);
+      border-radius: 12px;
+      padding: 11px 13px;
+    }
+
+    .proj-list { display: flex; flex-direction: column; gap: 11px; }
+    .proj-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .proj-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .proj-fields {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+    @media (max-width: 640px) { .proj-fields { grid-template-columns: 1fr; } }
+
+    .cards-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 11px;
+    }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow-y: auto;
+    }
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border-hi);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .f-grp { display: flex; flex-direction: column; gap: 4px; }
+    .f-grp label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .f-in {
+      width: 100%;
+      background: var(--input);
+      border: 1px solid var(--border-hi);
+      border-radius: 9px;
+      padding: 8px 10px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 13.5px;
+    }
+    .f-in:focus { outline: none; border-color: var(--green); }
+    .f-hint { font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+
+    .carry-list {
+      max-height: 46vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-right: 4px;
+    }
+    .carry-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      left: auto;
+      z-index: 60;
+      background: var(--card-2);
+      border: 1px solid var(--green-bd);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      max-width: 90vw;
+    }
+
+    @media (max-width: 640px) {
+      .f-in, .in-line, .note-ta, .num-in { font-size: 16px; }
+      header { padding: 9px 0; }
+      h1 { font-size: 15.5px; }
+      .h-actions button { padding: 6px 9px; font-size: 12px; }
+      .toast { left: 14px; right: 14px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="wrap">
+      <div class="h-top">
+        <div>
+          <div class="h-title-row">
+            <h1 id="mainTitle">План недели · Лев</h1>
+            <span class="v-badge">✨ v8 · Cloud + TG</span>
+            <span id="saveStatus" class="save-pill">● Готово</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-top:3px;">
+            Правило: до <strong style="color:#fff;">3ч (180м)</strong> рабочих задач в день + <strong style="color:#fff;">1ч буфер</strong> · не более <strong style="color:#fff;">3 🔥</strong> в день · запас <strong style="color:#67e8f9;">1.5–2×</strong>.
+          </div>
+        </div>
+        <div class="h-actions">
+          <button class="btn-green" onclick="openTaskModal()">+ Задача</button>
+          <button class="btn-amber" onclick="openCarryModal()">➡️ Перенести незакрытые</button>
+          <button class="btn-cyan" onclick="copyFridayReport()">📊 Сводка (Пт 13:00)</button>
+          <button class="btn-ghost" id="btnSendTg" onclick="sendFridayToTelegram()" title="Отправить сводку в Telegram">✈️ В TG</button>
+          <button class="btn-ghost" onclick="copyWeeklyPlan()">📋 Текст</button>
+          <button class="btn-ghost" onclick="manualSync()" title="Обновить из GitHub">🔄</button>
+          <button class="btn-ghost" onclick="openSettingsModal()" title="Синхронизация GitHub и Telegram">⚙️</button>
+        </div>
+      </div>
+
+      <!-- Week Switcher -->
+      <div class="week-bar">
+        <div id="weekPills" class="week-pills"></div>
+        <div id="weekNote" style="font-size:12px;color:#67e8f9;"></div>
+      </div>
+
+      <!-- Filters -->
+      <div class="h-filters">
+        <div id="filterPills" class="pills"></div>
+        <div id="weekSummary" style="font-size:12px;color:var(--muted);"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Setup notice if not synced yet -->
+    <div id="setupBanner" class="setup-banner hidden">
+      <div style="font-size:12.5px;">
+        <strong>Локальный режим.</strong> Подключи приватный репозиторий GitHub в настройках (⚙️), чтобы задачи автоматически синхронизировались между Mac, телефоном и Telegram-ботом — или загрузи свой <code>data.json</code>.
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-sm btn-green" onclick="openSettingsModal()">⚙️ Настроить GitHub / TG</button>
+        <button class="btn-sm" onclick="triggerImportJson()">📥 Импорт data.json</button>
+      </div>
+    </div>
+
+    <!-- SECTION 1: TOP — Контроль команды и ключевых людей -->
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <h2 class="panel-title">👥 Контроль команды и ключевых людей</h2>
+            <span id="teamBadge" class="badge warn">0/0 проверено</span>
+          </div>
+          <p class="panel-sub">Единый блок на 15–45 мин: статусы, редактируемый фокус и конкретный следующий шаг по каждому человеку.</p>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn-sm" onclick="addTeamMember()">+ Человек</button>
+          <button class="btn-sm btn-ghost" onclick="resetTeamToday()">Сбросить чек-ины</button>
+          <button class="btn-sm" onclick="toggleBlock('teamBody', 'teamBtn')" id="teamBtn">Свернуть</button>
+        </div>
+      </div>
+      <div id="teamBody" class="panel-body">
+        <div id="teamGrid" class="team-grid"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: Ежедневные и еженедельные повторные задачи -->
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title">🔄 Ежедневные и еженедельные повторные задачи</h2>
+          <p class="panel-sub">Быстро добавить повторную задачу в любой день активной недели.</p>
+        </div>
+        <button class="btn-sm" onclick="toggleBlock('recBody', 'recBtn')" id="recBtn">Свернуть</button>
+      </div>
+      <div id="recBody" class="panel-body">
+        <div id="recBar" class="rec-bar"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: MAIN WORKSPACE TABS -->
+    <div class="tabs-bar">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button id="btnTabWeek" class="tab-btn active" onclick="setTab('week')">📅 План по дням (Пн–Вс)</button>
+        <button id="btnTabBacklog" class="tab-btn" onclick="setTab('backlog')">🗂 Бэклог (<span id="blCount">0</span>)</button>
+        <button id="btnTabLera" class="tab-btn" onclick="setTab('lera')">❤️ Идеи радостей для Леры</button>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn-sm" onclick="openTaskModal('backlog')">+ В бэклог</button>
+      </div>
+    </div>
+
+    <section id="viewWeek">
+      <div id="daysGrid" class="days-grid"></div>
+    </section>
+
+    <section id="viewBacklog" class="panel hidden">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title">🗂 Бэклог задач и идей</h2>
+          <p class="panel-sub">Редактируй заметки прямо в карточке и переноси задачу в любой день активной недели кнопкой «+ В план».</p>
+        </div>
+        <button class="btn-sm btn-green" onclick="openTaskModal('backlog')">+ Добавить в бэклог</button>
+      </div>
+      <div class="panel-body">
+        <div id="backlogGrid" class="cards-3"></div>
+      </div>
+    </section>
+
+    <section id="viewLera" class="panel hidden">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title">❤️ Идеи радостей для Леры</h2>
+          <p class="panel-sub">Под твой график недели (включая регулярную среду и субботнее кино). Добавляется в блок «🏠 Личное».</p>
+        </div>
+        <button class="btn-sm" onclick="addLeraIdea()">+ Идея</button>
+      </div>
+      <div class="panel-body">
+        <div id="leraGrid" class="cards-3"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: BOTTOM — Финансы + Карта проектов -->
+    <section class="bottom-grid">
+      <!-- Finance Block -->
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <h2 class="panel-title">💰 Финансы: план и факт (% выполнения)</h2>
+              <span id="finBadge" class="badge">0%</span>
+            </div>
+            <p class="panel-sub">Вводи План и Факт — процент выполнения и шкала пересчитываются мгновенно без потери фокуса.</p>
+          </div>
+          <button class="btn-sm" onclick="addFinanceRow()">+ Строка</button>
+        </div>
+        <div class="panel-body">
+          <div class="tbl-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Направление</th>
+                  <th style="width:115px;">План (₽/$)</th>
+                  <th style="width:115px;">Факт (₽/$)</th>
+                  <th style="width:145px;">% выполнения</th>
+                  <th style="width:36px;"></th>
+                </tr>
+              </thead>
+              <tbody id="finBody"></tbody>
+            </table>
+          </div>
+
+          <div class="vision-box">
+            <div style="font-size:11.5px;font-weight:700;color:#6ee7b7;text-transform:uppercase;margin-bottom:4px;">
+              🧭 Долгосрочные ориентиры
+            </div>
+            <div id="visionHeadline" style="font-size:13px;font-weight:600;color:#fff;"></div>
+            <div id="visionSub" style="font-size:12px;color:var(--muted);margin-top:3px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Project Map Block -->
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">🧭 Карта сверки проектов и этапов</h2>
+            <p class="panel-sub">Где находимся по каждому направлению: этап, прогресс %, рубеж, блокер и следующий шаг.</p>
+          </div>
+          <button class="btn-sm" onclick="addProject()">+ Проект</button>
+        </div>
+        <div class="panel-body">
+          <div id="projectsList" class="proj-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Hidden file input for JSON import -->
+  <input id="importFile" type="file" accept=".json,application/json" class="hidden" />
+
+  <!-- MODAL: Add / Edit Task -->
+  <div id="taskModal" class="modal-bg hidden">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 id="taskModalTitle" style="margin:0;font-size:16px;">+ Добавить задачу</h3>
+        <button class="btn-xs btn-ghost" onclick="closeTaskModal()">✕</button>
+      </div>
+      <div class="f-grp">
+        <label>Название задачи *</label>
+        <input id="mTitle" class="f-in" type="text" placeholder="Конкретное действие..." />
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="f-grp">
+          <label>Куда добавить</label>
+          <select id="mDay" class="f-in" onchange="onModalDayChange()"></select>
+        </div>
+        <div class="f-grp">
+          <label>Длительность (минуты)</label>
+          <input id="mMins" class="f-in" type="number" min="0" max="600" step="5" value="30" />
+        </div>
+      </div>
+      <div class="f-grp">
+        <label>Теги</label>
+        <div id="mTags" class="pills"></div>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);cursor:pointer;">
+        <input id="mBuffer" type="checkbox" class="cb" style="margin:0;" />
+        Отметить меткой «1.5–2× запас»
+      </label>
+      <div class="f-grp">
+        <label>Критерий завершения (SMART) и описание</label>
+        <textarea id="mDesc" class="f-in" rows="3" placeholder="Критерий: что будет конкретным результатом..."></textarea>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn-ghost" onclick="closeTaskModal()">Отмена</button>
+        <button id="mSaveBtn" class="btn-green" onclick="saveTaskModal()">Добавить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Carry Over Unfinished Tasks -->
+  <div id="carryModal" class="modal-bg hidden">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;font-size:16px;">➡️ Перенести незакрытые задачи</h3>
+        <button class="btn-xs btn-ghost" onclick="closeCarryModal()">✕</button>
+      </div>
+      <div class="f-hint">
+        Отметь задачи, которые не успел закрыть на неделе <strong id="carryFromLabel"></strong> — они перенесутся на выбранную неделю.
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="f-grp">
+          <label>Куда перенести</label>
+          <select id="carryTargetWeek" class="f-in"></select>
+        </div>
+        <div class="f-grp">
+          <label>На какой день</label>
+          <select id="carryTargetDay" class="f-in">
+            <option value="keep">Сохранить день недели</option>
+            <option value="mon">Все на Понедельник</option>
+            <option value="tue">Все на Вторник</option>
+            <option value="wed">Все на Среду</option>
+            <option value="thu">Все на Четверг</option>
+            <option value="fri">Все на Пятницу</option>
+            <option value="wknd">Все на Выходные</option>
+            <option value="backlog">Все в 🗂 Бэклог</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer;">
+          <input id="carryIncludeRec" type="checkbox" onchange="renderCarryList()" />
+          Включать повторные задачи (🔄)
+        </label>
+        <div style="display:flex;gap:6px;">
+          <button class="btn-xs btn-ghost" onclick="toggleAllCarry(true)">Выбрать все</button>
+          <button class="btn-xs btn-ghost" onclick="toggleAllCarry(false)">Снять все</button>
+        </div>
+      </div>
+      <div id="carryList" class="carry-list"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button class="btn-ghost" onclick="closeCarryModal()">Отмена</button>
+        <button class="btn-green" onclick="confirmCarryOver()">Перенести выбранные</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Settings (GitHub Sync & Telegram) -->
+  <div id="settingsModal" class="modal-bg hidden">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;font-size:16px;">⚙️ Синхронизация (GitHub) и Telegram</h3>
+        <button class="btn-xs btn-ghost" onclick="closeSettingsModal()">✕</button>
+      </div>
+      <div class="f-hint">
+        Данные хранятся в твоём <strong>приватном</strong> GitHub-репозитории (<code>data.json</code>). Токен хранится только локально в этом браузере.
+      </div>
+      <div style="display:grid;grid-template-columns:2fr 1fr;gap:10px;">
+        <div class="f-grp">
+          <label>Приватный репозиторий (owner/repo)</label>
+          <input id="sRepo" class="f-in" type="text" placeholder="lev1997/lev-planner-data" />
+        </div>
+        <div class="f-grp">
+          <label>Ветка</label>
+          <input id="sBranch" class="f-in" type="text" placeholder="main" />
+        </div>
+      </div>
+      <div class="f-grp">
+        <label>GitHub Token (Fine-grained PAT: Contents Read &amp; Write)</label>
+        <input id="sToken" class="f-in" type="password" placeholder="github_pat_..." />
+      </div>
+      <div style="border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:8px;">
+        <div style="font-size:12.5px;font-weight:700;color:#67e8f9;">✈️ Telegram (опционально — для кнопки «В TG»)</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="f-grp">
+            <label>Bot Token (от @BotFather)</label>
+            <input id="sTgToken" class="f-in" type="password" placeholder="123456:ABC..." />
+          </div>
+          <div class="f-grp">
+            <label>Твой Chat ID</label>
+            <input id="sTgChat" class="f-in" type="text" placeholder="123456789" />
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;padding-top:4px;border-top:1px solid var(--border);">
+        <button class="btn-sm btn-cyan" onclick="copyPhoneSetupLink()">🔗 Ссылка настройки для телефона</button>
+        <button class="btn-sm" onclick="triggerImportJson()">📥 Импорт JSON</button>
+        <button class="btn-sm" onclick="exportJsonFile()">📤 Экспорт JSON</button>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+        <button class="btn-ghost" onclick="closeSettingsModal()">Отмена</button>
+        <button class="btn-green" onclick="saveSettings()">Сохранить и синхронизировать</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const STATE_KEY = 'lev_weekly_planner_v8_state';
+    const CONFIG_KEY = 'lev_weekly_planner_v8_config';
+    const TAG_LIST = ['🔥', 'деньги', 'партнёры', 'контроль', 'личное', 'необязательное'];
+    const MONTHS_RU = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+    const DAY_NAMES = [
+      { id: 'mon', name: 'Понедельник', short: 'Пн', offset: 0, weekend: false },
+      { id: 'tue', name: 'Вторник', short: 'Вт', offset: 1, weekend: false },
+      { id: 'wed', name: 'Среда', short: 'Ср', offset: 2, weekend: false },
+      { id: 'thu', name: 'Четверг', short: 'Чт', offset: 3, weekend: false },
+      { id: 'fri', name: 'Пятница', short: 'Пт', offset: 4, weekend: false, sub: '13:00 — авто-анализ недели и планирование следующей' },
+      { id: 'wknd', name: 'Выходные', short: 'Вых', offset: 5, weekend: true, sub: '🏠 Личное (вне рабочей загрузки)' }
+    ];
+
+    const EMPTY_STATE = {
+      schemaVersion: 8,
+      updatedAt: new Date().toISOString(),
+      activeWeekId: '2026-12-21',
+      filterTag: 'all',
+      activeTab: 'week',
+      openNotes: {},
+      weeks: [
+        {
+          id: '2026-12-21',
+          label: '21.12–27.12.2026',
+          startDate: '2026-12-21',
+          note: 'Подключи GitHub Sync (⚙️) или импортируй data.json',
+          tasks: []
+        }
+      ],
+      team: [],
+      recurring: [
+        { id: 'r1', when: 'Ежедневно (Пн–Пт)', title: '🔄 Контроль команды', mins: 20, day: 'mon', tags: ['контроль'], desc: 'Ежедневный блок проверки статусов команды (15–45 мин).' }
+      ],
+      backlog: [],
+      leraIdeas: [],
+      finance: [],
+      projects: [],
+      vision: {
+        headline: 'Добавьте долгосрочные ориентиры через data.json',
+        sub: ''
+      }
+    };
+
+    let config = loadConfig();
+    let state = loadLocalState();
+    let remoteSha = null;
+    let isLocalServerMode = false;
+    let syncTimer = null;
+    let isSyncing = false;
+    let editingTaskId = null;
+    let modalTags = ['деньги'];
+    let lastCreatedId = null;
+
+    // --- Telegram Mini App Init ---
+    function initTelegramWebApp() {
+      try {
+        if (window.Telegram && window.Telegram.WebApp) {
+          const tg = window.Telegram.WebApp;
+          tg.ready();
+          tg.expand();
+        }
+      } catch (e) {}
+    }
+
+    // --- UTF-8 Safe Base64 ---
+    function toBase64Utf8(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function fromBase64Utf8(b64) {
+      const bin = atob(b64.replace(/\s/g, ''));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    // --- Magic #setup= Link Import ---
+    function checkSetupHash() {
+      try {
+        const hash = window.location.hash || '';
+        if (hash.startsWith('#setup=')) {
+          const raw = hash.slice('#setup='.length);
+          const parsed = JSON.parse(fromBase64Utf8(decodeURIComponent(raw)));
+          config = {
+            repo: parsed.repo || '',
+            branch: parsed.branch || 'main',
+            path: parsed.path || 'data.json',
+            token: parsed.token || '',
+            tgToken: parsed.tgToken || '',
+            tgChat: parsed.tgChat || ''
+          };
+          localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+          toast('✅ Настройки синхронизации применены!');
+        }
+      } catch (e) {
+        console.warn('Setup hash parse failed', e);
+      }
+    }
+
+    function loadConfig() {
+      try {
+        const raw = localStorage.getItem(CONFIG_KEY);
+        if (raw) return { repo: '', branch: 'main', path: 'data.json', token: '', tgToken: '', tgChat: '', ...JSON.parse(raw) };
+      } catch (e) {}
+      return { repo: '', branch: 'main', path: 'data.json', token: '', tgToken: '', tgChat: '' };
+    }
+
+    function hasGitHubSync() {
+      return !!(config.repo && config.repo.includes('/') && config.token);
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STATE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return normalizeState(parsed);
+        }
+      } catch (e) {}
+      return normalizeState(JSON.parse(JSON.stringify(EMPTY_STATE)));
+    }
+
+    function normalizeState(raw) {
+      const base = JSON.parse(JSON.stringify(EMPTY_STATE));
+      const merged = { ...base, ...raw };
+      if (!Array.isArray(merged.weeks) || !merged.weeks.length) {
+        merged.weeks = base.weeks;
+      }
+      if (!merged.weeks.some(w => w.id === merged.activeWeekId)) {
+        merged.activeWeekId = merged.weeks[0].id;
+      }
+      merged.openNotes = merged.openNotes || {};
+      merged.team = Array.isArray(merged.team) ? merged.team : [];
+      merged.recurring = Array.isArray(merged.recurring) ? merged.recurring : [];
+      merged.backlog = Array.isArray(merged.backlog) ? merged.backlog : [];
+      merged.leraIdeas = Array.isArray(merged.leraIdeas) ? merged.leraIdeas : [];
+      merged.finance = Array.isArray(merged.finance) ? merged.finance : [];
+      merged.projects = Array.isArray(merged.projects) ? merged.projects : [];
+      merged.vision = merged.vision || base.vision;
+      return merged;
+    }
+
+    function getActiveWeek() {
+      return state.weeks.find(w => w.id === state.activeWeekId) || state.weeks[0];
+    }
+
+    // --- Date Helpers ---
+    function parseIsoDate(iso) {
+      const [y, m, d] = (iso || '2026-12-21').split('-').map(Number);
+      return new Date(y, (m || 1) - 1, d || 1);
+    }
+
+    function addDays(dateObj, days) {
+      const d = new Date(dateObj.getTime());
+      d.setDate(d.getDate() + days);
+      return d;
+    }
+
+    function fmtIso(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function fmtShortDot(dateObj) {
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      return `${d}.${m}`;
+    }
+
+    function getDaysForWeek(week) {
+      const start = parseIsoDate(week.startDate);
+      const todayIso = fmtIso(new Date());
+      return DAY_NAMES.map(dn => {
+        const dt = addDays(start, dn.offset);
+        const dtIso = fmtIso(dt);
+        if (dn.weekend) {
+          const sun = addDays(start, 6);
+          const sunIso = fmtIso(sun);
+          return {
+            ...dn,
+            title: `Выходные (Сб ${dt.getDate()} ${MONTHS_RU[dt.getMonth()]} – Вс ${sun.getDate()} ${MONTHS_RU[sun.getMonth()]})`,
+            isToday: todayIso === dtIso || todayIso === sunIso
+          };
+        }
+        return {
+          ...dn,
+          title: `${dn.name} ${dt.getDate()} ${MONTHS_RU[dt.getMonth()]}`,
+          isToday: todayIso === dtIso
+        };
+      });
+    }
+
+    // --- Status Indicator ---
+    function setSaveStatus(text, kind) {
+      const el = document.getElementById('saveStatus');
+      if (!el) return;
+      el.textContent = text;
+      el.className = 'save-pill' + (kind ? ' ' + kind : '');
+    }
+
+    // --- Persistence & Cloud Sync ---
+    function saveState(skipCloud) {
+      state.updatedAt = new Date().toISOString();
+      try {
+        localStorage.setItem(STATE_KEY, JSON.stringify(state));
+      } catch (e) {}
+
+      if (skipCloud) return;
+
+      if (isLocalServerMode) {
+        clearTimeout(syncTimer);
+        setSaveStatus('⏳ Сохраняю локально...', 'warn');
+        syncTimer = setTimeout(pushToLocalServer, 350);
+      } else if (hasGitHubSync()) {
+        clearTimeout(syncTimer);
+        setSaveStatus('⏳ Синхронизация...', 'warn');
+        syncTimer = setTimeout(() => pushToGitHub(false), 700);
+      } else {
+        setSaveStatus('○ Локально (в браузере)', 'warn');
+      }
+    }
+
+    async function checkLocalPreviewServer() {
+      if (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') return false;
+      try {
+        const res = await fetch('/api/data', { cache: 'no-store' });
+        if (!res.ok) return false;
+        const data = await res.json();
+        isLocalServerMode = true;
+        state = normalizeState(data);
+        saveState(true);
+        setSaveStatus('● Локальный сервер (data.json)', '');
+        renderAll();
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function pushToLocalServer() {
+      try {
+        const res = await fetch('/api/data', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(state)
+        });
+        if (res.ok) setSaveStatus('● Сохранено в data.json', '');
+        else setSaveStatus('⚠ Ошибка локального сохранения', 'err');
+      } catch (e) {
+        setSaveStatus('⚠ Нет связи с локальным сервером', 'err');
+      }
+    }
+
+    async function pullFromGitHub(silent) {
+      if (!hasGitHubSync()) return;
+      if (!silent) setSaveStatus('⏳ Загрузка из GitHub...', 'warn');
+      const path = config.path || 'data.json';
+      const branch = config.branch || 'main';
+      const url = `https://api.github.com/repos/${config.repo}/contents/${path}?ref=${encodeURIComponent(branch)}&_=${Date.now()}`;
+      try {
+        const res = await fetch(url, {
+          headers: {
+            'Authorization': `Bearer ${config.token}`,
+            'Accept': 'application/vnd.github+json'
+          },
+          cache: 'no-store'
+        });
+        if (res.status === 404) {
+          remoteSha = null;
+          setSaveStatus('● GitHub: создаю data.json...', 'warn');
+          await pushToGitHub(false);
+          return;
+        }
+        if (!res.ok) {
+          const err = await res.text();
+          console.error('GitHub pull error', res.status, err);
+          setSaveStatus(`⚠ GitHub ошибка ${res.status}`, 'err');
+          if (!silent) toast(`Ошибка GitHub (${res.status}) — проверь токен и имя репо`);
+          return;
+        }
+        const payload = await res.json();
+        remoteSha = payload.sha;
+        const decoded = fromBase64Utf8(payload.content || '');
+        const remoteState = normalizeState(JSON.parse(decoded));
+        state = remoteState;
+        saveState(true);
+        renderAll();
+        setSaveStatus('● Синхронизировано (GitHub)', '');
+        if (!silent) toast('🔄 Данные обновлены из GitHub');
+      } catch (e) {
+        console.error(e);
+        setSaveStatus('⚠ Нет связи с GitHub', 'err');
+        if (!silent) toast('Не удалось связаться с GitHub');
+      }
+    }
+
+    async function pushToGitHub(isRetry) {
+      if (!hasGitHubSync() || isSyncing) return;
+      isSyncing = true;
+      const path = config.path || 'data.json';
+      const branch = config.branch || 'main';
+      const url = `https://api.github.com/repos/${config.repo}/contents/${path}`;
+      try {
+        const body = {
+          message: `Sync planner ${new Date().toISOString()}`,
+          content: toBase64Utf8(JSON.stringify(state, null, 2)),
+          branch
+        };
+        if (remoteSha) body.sha = remoteSha;
+
+        const res = await fetch(url, {
+          method: 'PUT',
+          headers: {
+            'Authorization': `Bearer ${config.token}`,
+            'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(body)
+        });
+
+        if (res.status === 409 && !isRetry) {
+          // Remote changed (e.g. from Telegram bot) — fetch latest SHA and retry
+          setSaveStatus('⏳ Обновляю SHA...', 'warn');
+          const getRes = await fetch(`${url}?ref=${encodeURIComponent(branch)}&_=${Date.now()}`, {
+            headers: { 'Authorization': `Bearer ${config.token}`, 'Accept': 'application/vnd.github+json' },
+            cache: 'no-store'
+          });
+          if (getRes.ok) {
+            const latest = await getRes.json();
+            remoteSha = latest.sha;
+            isSyncing = false;
+            return await pushToGitHub(true);
+          }
+        }
+
+        if (!res.ok) {
+          setSaveStatus(`⚠ Ошибка записи (${res.status})`, 'err');
+          isSyncing = false;
+          return;
+        }
+        const data = await res.json();
+        if (data.content && data.content.sha) remoteSha = data.content.sha;
+        setSaveStatus('● Синхронизировано (GitHub)', '');
+      } catch (e) {
+        setSaveStatus('⚠ Ошибка сети (кэш локально)', 'err');
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    async function manualSync() {
+      if (isLocalServerMode) {
+        await checkLocalPreviewServer();
+        toast('🔄 Обновлено с локального сервера');
+      } else if (hasGitHubSync()) {
+        await pullFromGitHub(false);
+      } else {
+        openSettingsModal();
+      }
+    }
+
+    // --- Helpers ---
+    function esc(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function fmtMins(m) {
+      const v = Math.max(0, Number(m) || 0);
+      const h = Math.floor(v / 60);
+      const r = v % 60;
+      if (h && r) return `${h}ч ${r}м`;
+      if (h) return `${h}ч`;
+      return `${r}м`;
+    }
+
+    function tagCls(t) {
+      if (t === '🔥') return 'tag tag-fire';
+      if (t === 'деньги') return 'tag tag-money';
+      if (t === 'партнёры') return 'tag tag-partner';
+      if (t === 'контроль') return 'tag tag-control';
+      if (t === 'личное') return 'tag tag-personal';
+      if (t === 'необязательное') return 'tag tag-opt';
+      return 'tag';
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function toggleBlock(bodyId, btnId) {
+      const b = document.getElementById(bodyId);
+      const btn = document.getElementById(btnId);
+      const isHidden = b.classList.toggle('hidden');
+      btn.textContent = isHidden ? 'Развернуть' : 'Свернуть';
+    }
+
+    function setTab(tab) {
+      state.activeTab = tab;
+      saveState(true);
+      document.getElementById('viewWeek').classList.toggle('hidden', tab !== 'week');
+      document.getElementById('viewBacklog').classList.toggle('hidden', tab !== 'backlog');
+      document.getElementById('viewLera').classList.toggle('hidden', tab !== 'lera');
+      document.getElementById('btnTabWeek').classList.toggle('active', tab === 'week');
+      document.getElementById('btnTabBacklog').classList.toggle('active', tab === 'backlog');
+      document.getElementById('btnTabLera').classList.toggle('active', tab === 'lera');
+    }
+
+    // --- Weeks ---
+    function renderWeeksBar() {
+      const active = getActiveWeek();
+      document.getElementById('mainTitle').textContent = `План недели · Лев (${active.label})`;
+      document.title = `План недели: Лев — ${active.label} (v8)`;
+
+      document.getElementById('weekPills').innerHTML =
+        state.weeks.map(w => `
+          <button class="w-pill ${w.id === active.id ? 'active' : ''}" onclick="switchWeek('${w.id}')">
+            📅 ${esc(w.label)}
+          </button>
+        `).join('') +
+        `<button class="btn-xs btn-ghost" onclick="createNextWeek()" title="Создать следующую неделю">+ Неделя</button>`;
+
+      document.getElementById('weekNote').textContent = active.note || '';
+      document.getElementById('setupBanner').classList.toggle('hidden', hasGitHubSync() || isLocalServerMode);
+    }
+
+    function switchWeek(weekId) {
+      state.activeWeekId = weekId;
+      saveState(true);
+      renderAll();
+    }
+
+    function createNextWeek() {
+      const last = state.weeks[state.weeks.length - 1];
+      const nextStart = addDays(parseIsoDate(last.startDate), 7);
+      const nextEnd = addDays(nextStart, 6);
+      const id = fmtIso(nextStart);
+      if (state.weeks.some(w => w.id === id)) {
+        switchWeek(id);
+        return;
+      }
+      const label = `${fmtShortDot(nextStart)}–${fmtShortDot(nextEnd)}.${nextEnd.getFullYear()}`;
+      const ts = Date.now();
+      const defaultRecTasks = [
+        { id: `t_${ts}_1`, day: 'mon', title: '🔄 Контроль команды', mins: 20, bufferBadge: false, tags: ['контроль'], desc: 'Ежедневный блок проверки статусов команды (15–45 мин).', done: false },
+        { id: `t_${ts}_2`, day: 'tue', title: '🔄 Контроль команды', mins: 20, bufferBadge: false, tags: ['контроль'], desc: 'Ежедневный блок контроля команды.', done: false },
+        { id: `t_${ts}_3`, day: 'wed', title: '🔄 АПИ ВБ и распродажа ВБ', mins: 30, bufferBadge: false, tags: ['деньги', 'контроль'], desc: 'Регулярная проверка интеграции API Wildberries и статуса распродажи ВБ.', done: false },
+        { id: `t_${ts}_4`, day: 'wed', title: '🔄 Контроль команды', mins: 20, bufferBadge: false, tags: ['контроль'], desc: 'Ежедневный блок контроля команды.', done: false },
+        { id: `t_${ts}_5`, day: 'wed', title: '🔄 Маленькие радости для Леры', mins: 30, bufferBadge: false, tags: ['личное'], desc: 'Регулярный слот радости для Леры в среду.', done: false },
+        { id: `t_${ts}_6`, day: 'thu', title: '🔄 Партнёрки: ОсОО, Узум, SF', mins: 30, bufferBadge: false, tags: ['партнёры', 'деньги'], desc: 'Еженедельная работа по партнёрским программам ОсОО, Узум и SellerFlow.', done: false },
+        { id: `t_${ts}_7`, day: 'thu', title: '🔄 Контроль команды', mins: 20, bufferBadge: false, tags: ['контроль'], desc: 'Ежедневный блок контроля команды.', done: false },
+        { id: `t_${ts}_8`, day: 'fri', title: '🔄 Созвон: Слава', mins: 30, bufferBadge: false, tags: ['партнёры'], desc: 'Еженедельный созвон со Славой по ключевым вопросам.', done: false },
+        { id: `t_${ts}_9`, day: 'fri', title: '🔄 Вывод денег ОсОО', mins: 20, bufferBadge: false, tags: ['деньги'], desc: 'Еженедельный контроль и вывод средств по ОсОО.', done: false },
+        { id: `t_${ts}_10`, day: 'fri', title: '🔄 Планирование недели', mins: 30, bufferBadge: false, tags: ['контроль'], desc: 'В 13:00 — разбор закрытых/незакрытых задач, сверка с проектами и финансами.', done: false },
+        { id: `t_${ts}_11`, day: 'fri', title: '🔄 Контроль команды', mins: 15, bufferBadge: false, tags: ['контроль'], desc: 'Ежедневный блок контроля команды.', done: false }
+      ];
+      state.weeks.push({ id, label, startDate: id, note: 'Новая неделя', tasks: defaultRecTasks });
+      state.activeWeekId = id;
+      saveState();
+      renderAll();
+      toast(`Создана неделя ${label}`);
+    }
+
+    // --- Header Filters ---
+    function renderHeader() {
+      const pills = [
+        { id: 'all', label: 'Все' },
+        { id: '🔥', label: '🔥 Важное' },
+        { id: 'деньги', label: 'деньги' },
+        { id: 'партнёры', label: 'партнёры' },
+        { id: 'контроль', label: 'контроль' },
+        { id: 'личное', label: 'личное' },
+        { id: 'необязательное', label: 'необязательное' }
+      ];
+      document.getElementById('filterPills').innerHTML = pills.map(p =>
+        `<button class="pill ${state.filterTag === p.id ? 'active' : ''}" onclick="setFilter('${p.id}')">${esc(p.label)}</button>`
+      ).join('');
+
+      const tasks = getActiveWeek().tasks;
+      const work = tasks.filter(t => !(t.tags || []).includes('личное'));
+      const done = work.filter(t => t.done).length;
+      const mins = work.reduce((s, t) => s + (Number(t.mins) || 0), 0);
+      const totalDone = tasks.filter(t => t.done).length;
+      document.getElementById('weekSummary').textContent =
+        `Закрыто: ${totalDone}/${tasks.length} · Рабочих: ${done}/${work.length} (${fmtMins(mins)})`;
+      document.getElementById('blCount').textContent = state.backlog.length;
+    }
+
+    function setFilter(tag) {
+      state.filterTag = tag;
+      saveState(true);
+      renderAll();
+    }
+
+    // --- Team ---
+    function stClass(st) {
+      if (st === 'Ждём ответ') return 'st-select st-wait';
+      if (st === 'Ок') return 'st-select st-ok';
+      if (st === 'Срочно') return 'st-select st-urg';
+      return 'st-select st-work';
+    }
+
+    function renderTeam() {
+      const checkedCount = state.team.filter(x => x.checked).length;
+      const badge = document.getElementById('teamBadge');
+      badge.textContent = `${checkedCount}/${state.team.length} проверено`;
+      badge.className = (state.team.length > 0 && checkedCount === state.team.length) ? 'badge' : 'badge warn';
+
+      document.getElementById('teamGrid').innerHTML = state.team.map(m => `
+        <div class="team-card ${m.checked ? 'checked' : ''}">
+          <div class="team-top">
+            <div style="flex:1;min-width:0;">
+              <input class="in-line" style="font-weight:700;font-size:13.5px;color:#fff;padding:2px 4px;" type="text" value="${esc(m.name)}" oninput="updTeam('${m.id}', 'name', this.value)" />
+              <input class="in-line" style="font-size:11px;color:var(--muted);padding:1px 4px;" type="text" value="${esc(m.role)}" oninput="updTeam('${m.id}', 'role', this.value)" />
+            </div>
+            <select class="${stClass(m.status)}" onchange="updTeam('${m.id}', 'status', this.value)">
+              ${['В работе', 'Ждём ответ', 'Ок', 'Срочно'].map(s =>
+                `<option value="${s}" ${m.status === s ? 'selected' : ''}>${s}</option>`
+              ).join('')}
+            </select>
+          </div>
+          <div>
+            <div class="lbl">Фокус</div>
+            <input class="in-line" type="text" value="${esc(m.focus)}" oninput="updTeam('${m.id}', 'focus', this.value)" />
+          </div>
+          <div>
+            <div class="lbl">Следующий шаг</div>
+            <input class="in-line" type="text" value="${esc(m.next)}" oninput="updTeam('${m.id}', 'next', this.value)" />
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:2px;">
+            <button class="btn-xs ${m.checked ? 'btn-green' : ''}" onclick="toggleTeam('${m.id}')">
+              ${m.checked ? '✓ Проверено сегодня' : '○ Отметить проверку'}
+            </button>
+            <button class="btn-xs btn-ghost" onclick="delTeamMember('${m.id}')" title="Удалить">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updTeam(id, key, val) {
+      const m = state.team.find(x => x.id === id);
+      if (m) {
+        m[key] = val;
+        saveState();
+        if (key === 'status') renderTeam();
+      }
+    }
+
+    function toggleTeam(id) {
+      const m = state.team.find(x => x.id === id);
+      if (m) {
+        m.checked = !m.checked;
+        saveState();
+        renderTeam();
+      }
+    }
+
+    function addTeamMember() {
+      state.team.push({
+        id: 'tm_' + Date.now(),
+        name: 'Новый участник',
+        role: 'Роль',
+        status: 'В работе',
+        focus: '',
+        next: '',
+        checked: false
+      });
+      saveState();
+      renderTeam();
+    }
+
+    function delTeamMember(id) {
+      state.team = state.team.filter(x => x.id !== id);
+      saveState();
+      renderTeam();
+    }
+
+    function resetTeamToday() {
+      state.team.forEach(m => m.checked = false);
+      saveState();
+      renderTeam();
+      toast('Чек-ины команды сброшены');
+    }
+
+    // --- Recurring ---
+    function renderRecurring() {
+      const days = getDaysForWeek(getActiveWeek());
+      document.getElementById('recBar').innerHTML = state.recurring.map(r => `
+        <div class="rec-card">
+          <div>
+            <div class="rec-when">${esc(r.when)}</div>
+            <div class="rec-desc">${esc(r.title)}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <select id="recSel_${r.id}" class="mini-sel">
+              ${days.map(d => `<option value="${d.id}" ${d.id === r.day ? 'selected' : ''}>${d.short}</option>`).join('')}
+            </select>
+            <button class="btn-xs" onclick="addRecurring('${r.id}')">+ В день</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addRecurring(id) {
+      const r = state.recurring.find(x => x.id === id);
+      if (!r) return;
+      const sel = document.getElementById('recSel_' + id);
+      const day = sel ? sel.value : r.day;
+      const newId = 't_' + Date.now();
+      const tags = [...(r.tags || ['контроль'])];
+      getActiveWeek().tasks.push({
+        id: newId,
+        day,
+        title: r.title,
+        mins: r.mins,
+        bufferBadge: false,
+        tags,
+        desc: r.desc || '',
+        done: false
+      });
+      state.openNotes[newId] = true;
+      ensureFilterShows(tags);
+      lastCreatedId = newId;
+      saveState();
+      renderAll();
+      toast('Повторная задача добавлена');
+    }
+
+    function ensureFilterShows(tags) {
+      if (state.filterTag !== 'all' && !(tags || []).includes(state.filterTag)) {
+        state.filterTag = 'all';
+        return true;
+      }
+      return false;
+    }
+
+    // --- Days Grid (BUGS FIXED!) ---
+    function renderDays() {
+      const week = getActiveWeek();
+      const days = getDaysForWeek(week);
+      document.getElementById('daysGrid').innerHTML = days.map(d => {
+        const dayAll = week.tasks.filter(t => t.day === d.id);
+        const visible = state.filterTag === 'all'
+          ? dayAll
+          : dayAll.filter(t => (t.tags || []).includes(state.filterTag));
+
+        const workVis = visible.filter(t => !(t.tags || []).includes('личное'));
+        const persVis = visible.filter(t => (t.tags || []).includes('личное'));
+
+        const workAll = dayAll.filter(t => !(t.tags || []).includes('личное'));
+        const workMins = workAll.reduce((s, t) => s + (Number(t.mins) || 0), 0);
+        const fireCnt = workAll.filter(t => (t.tags || []).includes('🔥')).length;
+        const pct = Math.min(100, Math.round((workMins / 180) * 100));
+
+        let barCls = '';
+        if (workMins > 180) barCls = 'over';
+        else if (workMins >= 165) barCls = 'warn';
+
+        const warnHtml = !d.weekend && (workMins > 180 || fireCnt > 3)
+          ? `<div class="warn-box">⚠️ ${workMins > 180 ? `Рабочая нагрузка ${fmtMins(workMins)} > 3ч (остаётся меньше 1ч буфера). ` : ''}${fireCnt > 3 ? `Задач 🔥: ${fireCnt} (лимит 3). ` : ''}Можно перенести часть в Чт/Бэклог.</div>`
+          : '';
+
+        return `
+          <article class="day-col ${d.weekend ? 'wknd' : ''} ${d.isToday ? 'today' : ''}">
+            <div class="day-head">
+              <div class="day-top">
+                <div>
+                  <div class="day-title">
+                    <span>${esc(d.title)}</span>
+                    ${d.isToday ? '<span class="badge cyan">Сегодня</span>' : ''}
+                  </div>
+                  ${d.sub ? `<div style="font-size:11px;color:var(--muted);margin-top:2px;">${esc(d.sub)}</div>` : ''}
+                </div>
+                <div class="badges">
+                  ${!d.weekend ? `
+                    <span class="badge ${barCls}" title="Лимит 180м (3ч) + 60м буфер">${fmtMins(workMins)} / 3ч</span>
+                    <span class="badge ${fireCnt > 3 ? 'over' : 'neutral'}" title="Не более 3 задач 🔥 в день">🔥 ${fireCnt}/3</span>
+                  ` : `<span class="tag tag-personal">🏠 Личное</span>`}
+                  <button class="btn-xs btn-ghost" onclick="openTaskModal('${d.id}')" title="Добавить задачу в этот день">+</button>
+                </div>
+              </div>
+              ${!d.weekend ? `
+                <div class="bar-bg"><div class="bar-fill ${barCls}" style="width:${pct}%"></div></div>
+                ${warnHtml}
+              ` : ''}
+            </div>
+
+            <div class="day-body">
+              ${!d.weekend ? (
+                workVis.length
+                  ? workVis.map(t => renderTask(t, days)).join('')
+                  : `<div style="font-size:12px;color:var(--dim);">Нет рабочих задач под выбранный фильтр.</div>`
+              ) : (
+                workVis.length
+                  ? `<div style="display:flex;flex-direction:column;gap:8px;">
+                      <div style="font-size:11.5px;font-weight:700;color:#fcd34d;">💼 Рабочие задачи на выходные (${workVis.length})</div>
+                      ${workVis.map(t => renderTask(t, days)).join('')}
+                    </div>`
+                  : ''
+              )}
+
+              ${(persVis.length > 0 || d.weekend) ? `
+                <div class="pers-sub" style="${d.weekend && !workVis.length ? 'border-top:none;padding-top:0;margin-top:0;' : ''}">
+                  <div class="pers-hdr">
+                    <span>🏠 Личное (не входит в рабочую загрузку)</span>
+                    <span>${persVis.length}</span>
+                  </div>
+                  ${persVis.length
+                    ? persVis.map(t => renderTask(t, days)).join('')
+                    : `<div style="font-size:12px;color:var(--dim);">Личных задач пока нет.</div>`}
+                </div>
+              ` : ''}
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      if (lastCreatedId) {
+        const el = document.getElementById('task_' + lastCreatedId);
+        if (el) {
+          el.classList.add('flash');
+          el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          setTimeout(() => el.classList.remove('flash'), 1600);
+        }
+        lastCreatedId = null;
+      }
+    }
+
+    function isNoteOpen(t) {
+      if (state.openNotes[t.id] === false) return false;
+      if (state.openNotes[t.id] === true) return true;
+      return !!(t.desc && t.desc.trim().length > 0);
+    }
+
+    function renderTask(t, days) {
+      const open = isNoteOpen(t);
+      const tags = t.tags || [];
+      return `
+        <div id="task_${esc(t.id)}" class="t-card ${t.done ? 'done' : ''}">
+          <div class="t-main">
+            <input type="checkbox" class="cb" ${t.done ? 'checked' : ''} onchange="toggleDone('${t.id}')" />
+            <div style="flex:1;min-width:0;">
+              <div class="t-title">${esc(t.title)}</div>
+              <div class="t-meta">
+                ${tags.map(tg => `<span class="${tagCls(tg)}">${esc(tg)}</span>`).join('')}
+                <span class="min-wrap" title="Нажми на число, чтобы изменить минуты">
+                  <input class="min-in" type="number" min="0" max="600" step="5" value="${Number(t.mins) || 0}" onchange="setTaskMins('${t.id}', this.value)" />м
+                </span>
+                ${t.bufferBadge ? `<span class="tag tag-buf">1.5–2× запас</span>` : ''}
+                ${t.source === 'telegram' ? `<span class="tag tag-tg">✈️ TG</span>` : ''}
+              </div>
+            </div>
+          </div>
+
+          ${open ? `
+            <div class="note-box">
+              <textarea class="note-ta" placeholder="📝 Описание / заметки и критерий SMART..." oninput="updateDesc('${t.id}', this.value)">${esc(t.desc || '')}</textarea>
+            </div>
+          ` : ''}
+
+          <div class="t-foot">
+            <button class="btn-xs btn-ghost" onclick="toggleNoteBox('${t.id}')">
+              ${open ? '📝 Свернуть заметку' : (t.desc && t.desc.trim() ? '📝 Показать заметку' : '+ 📝 Заметка')}
+            </button>
+            <div style="display:flex;align-items:center;gap:4px;">
+              <button class="btn-xs btn-ghost" onclick="openEditTask('${t.id}')" title="Редактировать задачу">✎</button>
+              <select class="mini-sel" title="Перенести в другой день или бэклог" onchange="moveTask('${t.id}', this.value)">
+                ${days.map(d => `<option value="${d.id}" ${d.id === t.day ? 'selected' : ''}>${d.short}</option>`).join('')}
+                <option value="backlog">🗂 Бэклог</option>
+              </select>
+              <button class="btn-xs btn-ghost" onclick="delTask('${t.id}')" title="Удалить">✕</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleDone(id) {
+      const t = getActiveWeek().tasks.find(x => x.id === id);
+      if (t) {
+        t.done = !t.done;
+        saveState();
+        renderAll();
+      }
+    }
+
+    function setTaskMins(id, val) {
+      const t = getActiveWeek().tasks.find(x => x.id === id);
+      if (t) {
+        t.mins = Math.max(0, parseInt(val, 10) || 0);
+        saveState();
+        renderAll();
+      }
+    }
+
+    function updateDesc(id, val) {
+      const t = getActiveWeek().tasks.find(x => x.id === id);
+      if (t) {
+        t.desc = val;
+        saveState();
+      }
+    }
+
+    function toggleNoteBox(id) {
+      const t = getActiveWeek().tasks.find(x => x.id === id);
+      if (!t) return;
+      state.openNotes[id] = !isNoteOpen(t);
+      saveState(true);
+      renderDays();
+    }
+
+    function moveTask(id, target) {
+      const tasks = getActiveWeek().tasks;
+      const idx = tasks.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      if (target === 'backlog') {
+        const [item] = tasks.splice(idx, 1);
+        state.backlog.push({
+          id: 'bl_' + Date.now(),
+          title: item.title,
+          desc: item.desc || '',
+          tags: item.tags || ['деньги']
+        });
+        toast('Перенесено в бэклог');
+      } else {
+        tasks[idx].day = target;
+        toast('Задача перенесена');
+      }
+      saveState();
+      renderAll();
+    }
+
+    function delTask(id) {
+      const week = getActiveWeek();
+      week.tasks = week.tasks.filter(x => x.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    // --- Backlog & Lera ---
+    function renderBacklog() {
+      const days = getDaysForWeek(getActiveWeek());
+      const grid = document.getElementById('backlogGrid');
+      if (!state.backlog.length) {
+        grid.innerHTML = `<div style="color:var(--muted);">Бэклог пуст.</div>`;
+        return;
+      }
+      grid.innerHTML = state.backlog.map(b => `
+        <div class="team-card">
+          <div class="team-name">${esc(b.title)}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;">
+            ${(b.tags || []).map(tg => `<span class="${tagCls(tg)}">${esc(tg)}</span>`).join('')}
+          </div>
+          <textarea class="note-ta" style="background:var(--input);border:1px solid var(--border);border-radius:8px;padding:6px 8px;" placeholder="Заметка или ссылка..." oninput="updBacklog('${b.id}', this.value)">${esc(b.desc || '')}</textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <div style="display:flex;align-items:center;gap:5px;">
+              <select id="blSel_${b.id}" class="mini-sel">
+                ${days.map(d => `<option value="${d.id}" ${d.id === 'mon' ? 'selected' : ''}>${d.short}</option>`).join('')}
+              </select>
+              <button class="btn-xs btn-green" onclick="promoteBacklog('${b.id}')">+ В план</button>
+            </div>
+            <button class="btn-xs btn-ghost" onclick="delBacklog('${b.id}')">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updBacklog(id, val) {
+      const b = state.backlog.find(x => x.id === id);
+      if (b) { b.desc = val; saveState(); }
+    }
+
+    function promoteBacklog(id) {
+      const idx = state.backlog.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      const item = state.backlog[idx];
+      const sel = document.getElementById('blSel_' + id);
+      const day = sel ? sel.value : 'mon';
+      const newId = 't_' + Date.now();
+      const tags = item.tags && item.tags.length ? [...item.tags] : ['деньги'];
+      getActiveWeek().tasks.push({
+        id: newId,
+        day,
+        title: item.title,
+        mins: 30,
+        bufferBadge: false,
+        tags,
+        desc: item.desc || '',
+        done: false
+      });
+      state.openNotes[newId] = true;
+      state.backlog.splice(idx, 1);
+      ensureFilterShows(tags);
+      lastCreatedId = newId;
+      saveState();
+      setTab('week');
+      renderAll();
+      toast('Задача перенесена из бэклога в план');
+    }
+
+    function delBacklog(id) {
+      state.backlog = state.backlog.filter(x => x.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    function renderLera() {
+      const days = getDaysForWeek(getActiveWeek());
+      document.getElementById('leraGrid').innerHTML = state.leraIdeas.map(lr => `
+        <div class="team-card">
+          <div class="team-name">${esc(lr.title)}</div>
+          <div style="font-size:12px;color:var(--muted);">${esc(lr.desc)}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
+            <span class="tag tag-personal">🏠 ~${lr.mins}м</span>
+            <div style="display:flex;align-items:center;gap:5px;">
+              <select id="lrSel_${lr.id}" class="mini-sel">
+                ${days.map(d => `<option value="${d.id}" ${d.id === lr.day ? 'selected' : ''}>${d.short}</option>`).join('')}
+              </select>
+              <button class="btn-xs btn-green" onclick="addLera('${lr.id}')">+ В личное</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addLera(id) {
+      const lr = state.leraIdeas.find(x => x.id === id);
+      if (!lr) return;
+      const sel = document.getElementById('lrSel_' + id);
+      const day = sel ? sel.value : lr.day;
+      const newId = 't_' + Date.now();
+      getActiveWeek().tasks.push({
+        id: newId,
+        day,
+        title: lr.title,
+        mins: lr.mins,
+        bufferBadge: false,
+        tags: ['личное'],
+        desc: lr.desc,
+        done: false
+      });
+      state.openNotes[newId] = true;
+      ensureFilterShows(['личное']);
+      lastCreatedId = newId;
+      saveState();
+      setTab('week');
+      renderAll();
+      toast('Добавлено в блок «🏠 Личное»');
+    }
+
+    function addLeraIdea() {
+      const title = prompt('Новая идея радости для Леры:');
+      if (!title || !title.trim()) return;
+      state.leraIdeas.push({ id: 'lr_' + Date.now(), title: title.trim(), mins: 30, day: 'wed', desc: '' });
+      saveState();
+      renderLera();
+    }
+
+    // --- Bottom 1: Finance (No focus loss!) ---
+    function renderFinance() {
+      document.getElementById('finBody').innerHTML = state.finance.map(row => {
+        const p = Number(row.plan) || 0;
+        const f = Number(row.fact) || 0;
+        const pct = p > 0 ? Math.round((f / p) * 100) : 0;
+        const barW = Math.min(100, Math.max(0, pct));
+        const cls = pct >= 100 ? '' : (pct >= 50 ? 'warn' : 'over');
+        return `
+          <tr>
+            <td><input class="in-line" style="font-weight:600;" type="text" value="${esc(row.name)}" oninput="updFin('${row.id}', 'name', this.value)" /></td>
+            <td><input class="num-in" type="number" min="0" step="1000" value="${p}" oninput="updFin('${row.id}', 'plan', Number(this.value)||0)" /></td>
+            <td><input class="num-in" type="number" min="0" step="1000" value="${f}" oninput="updFin('${row.id}', 'fact', Number(this.value)||0)" /></td>
+            <td>
+              <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:3px;">
+                <span id="finPct_${row.id}">${pct}%</span>
+                <span id="finPair_${row.id}" style="color:var(--muted);font-weight:500;">${f.toLocaleString('ru-RU')} / ${p.toLocaleString('ru-RU')}</span>
+              </div>
+              <div class="bar-bg" style="margin-top:0;"><div id="finBar_${row.id}" class="bar-fill ${cls}" style="width:${barW}%"></div></div>
+            </td>
+            <td><button class="btn-xs btn-ghost" onclick="delFinanceRow('${row.id}')" title="Удалить">✕</button></td>
+          </tr>
+        `;
+      }).join('');
+
+      updateFinanceSummaryDom();
+      document.getElementById('visionHeadline').textContent = state.vision?.headline || '';
+      document.getElementById('visionSub').textContent = state.vision?.sub || '';
+    }
+
+    function updateFinanceSummaryDom() {
+      let sumPlan = 0, sumFact = 0;
+      state.finance.forEach(r => {
+        sumPlan += Number(r.plan) || 0;
+        sumFact += Number(r.fact) || 0;
+      });
+      const totalPct = sumPlan > 0 ? Math.round((sumFact / sumPlan) * 100) : 0;
+      const badge = document.getElementById('finBadge');
+      badge.textContent = `${totalPct}% (${sumFact.toLocaleString('ru-RU')} / ${sumPlan.toLocaleString('ru-RU')})`;
+      badge.className = totalPct >= 80 ? 'badge' : 'badge warn';
+    }
+
+    function updFin(id, key, val) {
+      const r = state.finance.find(x => x.id === id);
+      if (!r) return;
+      r[key] = val;
+      saveState();
+      if (key === 'plan' || key === 'fact') {
+        const p = Number(r.plan) || 0;
+        const f = Number(r.fact) || 0;
+        const pct = p > 0 ? Math.round((f / p) * 100) : 0;
+        const barW = Math.min(100, Math.max(0, pct));
+        const cls = pct >= 100 ? '' : (pct >= 50 ? 'warn' : 'over');
+        const elPct = document.getElementById('finPct_' + id);
+        const elPair = document.getElementById('finPair_' + id);
+        const elBar = document.getElementById('finBar_' + id);
+        if (elPct) elPct.textContent = pct + '%';
+        if (elPair) elPair.textContent = `${f.toLocaleString('ru-RU')} / ${p.toLocaleString('ru-RU')}`;
+        if (elBar) { elBar.style.width = barW + '%'; elBar.className = 'bar-fill ' + cls; }
+        updateFinanceSummaryDom();
+      }
+    }
+
+    function addFinanceRow() {
+      state.finance.push({ id: 'f_' + Date.now(), name: 'Новое направление', plan: 50000, fact: 0 });
+      saveState();
+      renderFinance();
+    }
+
+    function delFinanceRow(id) {
+      state.finance = state.finance.filter(x => x.id !== id);
+      saveState();
+      renderFinance();
+    }
+
+    // --- Bottom 2: Projects Map ---
+    function renderProjects() {
+      const stages = ['Идея / Подготовка', 'Запуск / Тест', 'Оптимизация', 'Масштабирование'];
+      document.getElementById('projectsList').innerHTML = state.projects.map(p => `
+        <div class="proj-item">
+          <div class="proj-top">
+            <input class="in-line" style="font-size:13.5px;font-weight:700;padding:2px 4px;" type="text" value="${esc(p.name)}" oninput="updProj('${p.id}', 'name', this.value)" />
+            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+              <select class="st-select st-work" onchange="updProj('${p.id}', 'stage', this.value)">
+                ${stages.map(s => `<option value="${s}" ${p.stage === s ? 'selected' : ''}>${s}</option>`).join('')}
+              </select>
+              <button class="btn-xs btn-ghost" onclick="delProject('${p.id}')" title="Удалить проект">✕</button>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span style="font-size:12px;color:var(--muted);min-width:92px;">Прогресс: <strong id="projPct_${p.id}" style="color:#fff;">${p.progress}%</strong></span>
+            <input type="range" min="0" max="100" step="5" value="${p.progress}" style="flex:1;accent-color:var(--green);" oninput="updProj('${p.id}', 'progress', Number(this.value))" />
+          </div>
+          <div class="proj-fields">
+            <div>
+              <div class="lbl">Рубеж (где находимся)</div>
+              <input class="in-line" type="text" value="${esc(p.milestone)}" oninput="updProj('${p.id}', 'milestone', this.value)" />
+            </div>
+            <div>
+              <div class="lbl">Блокер / Риск</div>
+              <input class="in-line" type="text" value="${esc(p.blocker)}" oninput="updProj('${p.id}', 'blocker', this.value)" />
+            </div>
+            <div>
+              <div class="lbl">Следующий шаг</div>
+              <input class="in-line" type="text" value="${esc(p.next)}" oninput="updProj('${p.id}', 'next', this.value)" />
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updProj(id, key, val) {
+      const p = state.projects.find(x => x.id === id);
+      if (!p) return;
+      p[key] = val;
+      saveState();
+      if (key === 'progress') {
+        const el = document.getElementById('projPct_' + id);
+        if (el) el.textContent = val + '%';
+      }
+    }
+
+    function addProject() {
+      state.projects.push({
+        id: 'p_' + Date.now(),
+        name: 'Новый проект / направление',
+        stage: 'Идея / Подготовка',
+        progress: 10,
+        milestone: 'Определить цель и метрики',
+        blocker: 'Нет',
+        next: 'Первый шаг'
+      });
+      saveState();
+      renderProjects();
+    }
+
+    function delProject(id) {
+      state.projects = state.projects.filter(x => x.id !== id);
+      saveState();
+      renderProjects();
+    }
+
+    // --- Modal: Add / Edit Task ---
+    function populateModalDays(selected) {
+      const days = getDaysForWeek(getActiveWeek());
+      document.getElementById('mDay').innerHTML =
+        days.map(d => `<option value="${d.id}">${esc(d.title)}</option>`).join('') +
+        `<option value="backlog">🗂 Бэклог</option>`;
+      document.getElementById('mDay').value = selected || 'mon';
+    }
+
+    function openTaskModal(defaultDay) {
+      editingTaskId = null;
+      document.getElementById('taskModalTitle').textContent = '+ Добавить задачу';
+      document.getElementById('mSaveBtn').textContent = 'Добавить';
+      const targetDay = defaultDay || 'mon';
+      populateModalDays(targetDay);
+      modalTags = targetDay === 'wknd' ? ['личное'] : ['деньги'];
+      renderModalTags();
+      document.getElementById('mTitle').value = '';
+      document.getElementById('mDesc').value = '';
+      document.getElementById('mMins').value = 30;
+      document.getElementById('mBuffer').checked = false;
+      document.getElementById('taskModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('mTitle').focus(), 50);
+    }
+
+    function openEditTask(id) {
+      const t = getActiveWeek().tasks.find(x => x.id === id);
+      if (!t) return;
+      editingTaskId = id;
+      document.getElementById('taskModalTitle').textContent = '✎ Редактировать задачу';
+      document.getElementById('mSaveBtn').textContent = 'Сохранить';
+      populateModalDays(t.day);
+      modalTags = [...(t.tags || ['деньги'])];
+      renderModalTags();
+      document.getElementById('mTitle').value = t.title || '';
+      document.getElementById('mDesc').value = t.desc || '';
+      document.getElementById('mMins').value = Number(t.mins) || 30;
+      document.getElementById('mBuffer').checked = !!t.bufferBadge;
+      document.getElementById('taskModal').classList.remove('hidden');
+    }
+
+    function onModalDayChange() {
+      if (editingTaskId) return;
+      const day = document.getElementById('mDay').value;
+      if (day === 'wknd' && modalTags.length === 1 && modalTags[0] === 'деньги') {
+        modalTags = ['личное'];
+        renderModalTags();
+      } else if (day !== 'wknd' && modalTags.length === 1 && modalTags[0] === 'личное') {
+        modalTags = ['деньги'];
+        renderModalTags();
+      }
+    }
+
+    function closeTaskModal() {
+      document.getElementById('taskModal').classList.add('hidden');
+    }
+
+    function renderModalTags() {
+      document.getElementById('mTags').innerHTML = TAG_LIST.map(tg =>
+        `<button type="button" class="pill ${modalTags.includes(tg) ? 'active' : ''}" onclick="toggleModalTag('${tg}')">${esc(tg)}</button>`
+      ).join('');
+    }
+
+    function toggleModalTag(tg) {
+      if (modalTags.includes(tg)) modalTags = modalTags.filter(x => x !== tg);
+      else modalTags.push(tg);
+      renderModalTags();
+    }
+
+    function saveTaskModal() {
+      const title = document.getElementById('mTitle').value.trim();
+      if (!title) { toast('Введи название задачи'); return; }
+      const day = document.getElementById('mDay').value;
+      const mins = Math.max(0, parseInt(document.getElementById('mMins').value, 10) || 0);
+      const desc = document.getElementById('mDesc').value.trim();
+      const bufferBadge = document.getElementById('mBuffer').checked;
+      const tags = modalTags.length ? [...modalTags] : (day === 'wknd' ? ['личное'] : ['деньги']);
+
+      if (editingTaskId) {
+        const week = getActiveWeek();
+        const idx = week.tasks.findIndex(x => x.id === editingTaskId);
+        if (idx !== -1) {
+          if (day === 'backlog') {
+            week.tasks.splice(idx, 1);
+            state.backlog.push({ id: 'bl_' + Date.now(), title, desc, tags });
+            toast('Перенесено в бэклог');
+          } else {
+            Object.assign(week.tasks[idx], { day, title, mins, desc, tags, bufferBadge });
+            ensureFilterShows(tags);
+            toast('Задача обновлена');
+          }
+        }
+      } else if (day === 'backlog') {
+        state.backlog.push({ id: 'bl_' + Date.now(), title, desc, tags });
+        toast('Добавлено в бэклог');
+      } else {
+        const newId = 't_' + Date.now();
+        getActiveWeek().tasks.push({
+          id: newId,
+          day,
+          title,
+          mins,
+          bufferBadge,
+          tags,
+          desc,
+          done: false
+        });
+        state.openNotes[newId] = desc.length > 0;
+        const resetFilter = ensureFilterShows(tags);
+        lastCreatedId = newId;
+        setTab('week');
+        toast(resetFilter ? 'Задача добавлена (фильтр сброшен на «Все»)' : 'Задача добавлена');
+      }
+      saveState();
+      closeTaskModal();
+      renderAll();
+    }
+
+    // --- Modal: Carry Over Unfinished Tasks ---
+    function openCarryModal() {
+      const active = getActiveWeek();
+      document.getElementById('carryFromLabel').textContent = active.label;
+
+      // Ensure there is at least one next week to carry over into
+      const others = state.weeks.filter(w => w.id !== active.id);
+      const sel = document.getElementById('carryTargetWeek');
+      sel.innerHTML =
+        others.map(w => `<option value="${w.id}">📅 ${esc(w.label)}</option>`).join('') +
+        `<option value="__new__">+ Создать следующую неделю</option>`;
+
+      // Pre-select the next week after active if exists
+      const activeIdx = state.weeks.findIndex(w => w.id === active.id);
+      if (activeIdx >= 0 && state.weeks[activeIdx + 1]) {
+        sel.value = state.weeks[activeIdx + 1].id;
+      }
+
+      document.getElementById('carryIncludeRec').checked = false;
+      renderCarryList();
+      document.getElementById('carryModal').classList.remove('hidden');
+    }
+
+    function closeCarryModal() {
+      document.getElementById('carryModal').classList.add('hidden');
+    }
+
+    function getCarryCandidates() {
+      const includeRec = document.getElementById('carryIncludeRec').checked;
+      return getActiveWeek().tasks.filter(t => {
+        if (t.done) return false;
+        if (!includeRec && t.title.startsWith('🔄')) return false;
+        return true;
+      });
+    }
+
+    function renderCarryList() {
+      const list = getCarryCandidates();
+      const el = document.getElementById('carryList');
+      if (!list.length) {
+        el.innerHTML = `<div style="color:var(--muted);font-size:12.5px;padding:12px;text-align:center;">Все задачи на этой неделе закрыты! 🎉</div>`;
+        return;
+      }
+      const dayMap = { mon: 'Пн', tue: 'Вт', wed: 'Ср', thu: 'Чт', fri: 'Пт', wknd: 'Вых' };
+      el.innerHTML = list.map(t => `
+        <label class="carry-row" style="cursor:pointer;">
+          <input type="checkbox" class="cb carry-cb" data-id="${esc(t.id)}" checked style="margin:0;" />
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:13px;font-weight:600;color:#fff;">${esc(t.title)}</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px;">
+              ${dayMap[t.day] || t.day} · ${t.mins}м · ${(t.tags || []).join(', ')}
+            </div>
+          </div>
+        </label>
+      `).join('');
+    }
+
+    function toggleAllCarry(checked) {
+      document.querySelectorAll('.carry-cb').forEach(cb => cb.checked = checked);
+    }
+
+    function confirmCarryOver() {
+      const selectedIds = Array.from(document.querySelectorAll('.carry-cb:checked')).map(cb => cb.dataset.id);
+      if (!selectedIds.length) { toast('Не выбрано ни одной задачи'); return; }
+
+      const sourceWeek = getActiveWeek();
+      const targetDayMode = document.getElementById('carryTargetDay').value;
+      let targetWeekId = document.getElementById('carryTargetWeek').value;
+
+      if (targetDayMode === 'backlog') {
+        let count = 0;
+        selectedIds.forEach(id => {
+          const t = sourceWeek.tasks.find(x => x.id === id);
+          if (t) {
+            state.backlog.push({ id: 'bl_' + Date.now() + '_' + count, title: t.title, desc: t.desc || '', tags: [...(t.tags || ['деньги'])] });
+            count++;
+          }
+        });
+        saveState();
+        closeCarryModal();
+        setTab('backlog');
+        renderAll();
+        toast(`Перенесено в бэклог: ${count} задач`);
+        return;
+      }
+
+      if (targetWeekId === '__new__') {
+        createNextWeek();
+        targetWeekId = state.activeWeekId;
+      }
+      const targetWeek = state.weeks.find(w => w.id === targetWeekId);
+      if (!targetWeek) return;
+
+      let added = 0;
+      const existingTitles = new Set(targetWeek.tasks.map(t => t.title.trim().toLowerCase()));
+      selectedIds.forEach((id, i) => {
+        const t = sourceWeek.tasks.find(x => x.id === id);
+        if (!t) return;
+        if (existingTitles.has(t.title.trim().toLowerCase())) return;
+        const newDay = targetDayMode === 'keep' ? t.day : targetDayMode;
+        targetWeek.tasks.push({
+          ...JSON.parse(JSON.stringify(t)),
+          id: `t_${Date.now()}_${i}`,
+          day: newDay,
+          done: false
+        });
+        added++;
+      });
+
+      state.activeWeekId = targetWeek.id;
+      saveState();
+      closeCarryModal();
+      setTab('week');
+      renderAll();
+      toast(`➡️ Перенесено задач: ${added} на ${targetWeek.label}`);
+    }
+
+    // --- Modal: Settings & Import/Export ---
+    function openSettingsModal() {
+      document.getElementById('sRepo').value = config.repo || '';
+      document.getElementById('sBranch').value = config.branch || 'main';
+      document.getElementById('sToken').value = config.token || '';
+      document.getElementById('sTgToken').value = config.tgToken || '';
+      document.getElementById('sTgChat').value = config.tgChat || '';
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settingsModal').classList.add('hidden');
+    }
+
+    async function saveSettings() {
+      config = {
+        repo: document.getElementById('sRepo').value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\.git$/, '').replace(/\/$/, ''),
+        branch: document.getElementById('sBranch').value.trim() || 'main',
+        path: 'data.json',
+        token: document.getElementById('sToken').value.trim(),
+        tgToken: document.getElementById('sTgToken').value.trim(),
+        tgChat: document.getElementById('sTgChat').value.trim()
+      };
+      localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
+      closeSettingsModal();
+      renderWeeksBar();
+      if (hasGitHubSync()) {
+        await pullFromGitHub(false);
+      } else {
+        toast('Настройки сохранены (локальный режим)');
+      }
+    }
+
+    function copyPhoneSetupLink() {
+      const draft = {
+        repo: document.getElementById('sRepo').value.trim(),
+        branch: document.getElementById('sBranch').value.trim() || 'main',
+        path: 'data.json',
+        token: document.getElementById('sToken').value.trim(),
+        tgToken: document.getElementById('sTgToken').value.trim(),
+        tgChat: document.getElementById('sTgChat').value.trim()
+      };
+      if (!draft.repo || !draft.token) {
+        toast('Сначала укажи GitHub репозиторий и токен');
+        return;
+      }
+      const encoded = encodeURIComponent(toBase64Utf8(JSON.stringify(draft)));
+      const link = `${window.location.origin}${window.location.pathname}#setup=${encoded}`;
+      copyText(link, '🔗 Ссылка скопирована! Открой её 1 раз на телефоне / в TG.');
+    }
+
+    function triggerImportJson() {
+      document.getElementById('importFile').click();
+    }
+
+    document.getElementById('importFile').addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          state = normalizeState(parsed);
+          saveState();
+          renderAll();
+          closeSettingsModal();
+          toast('📥 data.json успешно загружен!');
+        } catch (err) {
+          toast('Ошибка чтения JSON файла');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    function exportJsonFile() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `lev-planner-${getActiveWeek().id}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      toast('📤 JSON экспортирован');
+    }
+
+    // --- Reports & Telegram Send ---
+    function copyText(txt, okMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => toast(okMsg)).catch(() => fallbackCopy(txt, okMsg));
+      } else {
+        fallbackCopy(txt, okMsg);
+      }
+    }
+
+    function fallbackCopy(txt, okMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        toast(okMsg);
+      } catch (e) {
+        toast('Не удалось скопировать');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function buildWeeklyText() {
+      const week = getActiveWeek();
+      const days = getDaysForWeek(week);
+      const out = [`ПЛАН НЕДЕЛИ · ЛЕВ (${week.label}) · v8`, ''];
+      days.forEach(d => {
+        out.push(`=== ${d.title.toUpperCase()} ===`);
+        const list = week.tasks.filter(t => t.day === d.id);
+        if (!list.length) out.push('  (пусто)');
+        list.forEach(t => {
+          out.push(`  ${t.done ? '[x]' : '[ ]'} ${t.title} (${t.mins}м) [${(t.tags || []).join(', ')}]`);
+          if (t.desc) out.push(`      Заметка: ${t.desc.replace(/\n/g, ' | ')}`);
+        });
+        out.push('');
+      });
+      return out.join('\n');
+    }
+
+    function buildFridayReportText() {
+      const week = getActiveWeek();
+      const out = [`📊 СВОДКА НА ПЯТНИЦУ (13:00) · ЛЕВ · ${week.label}`, ''];
+      const done = week.tasks.filter(t => t.done);
+      const open = week.tasks.filter(t => !t.done);
+      out.push(`1. ЗАДАЧИ: закрыто ${done.length} из ${week.tasks.length}`);
+      out.push('--- Закрытые ---');
+      done.forEach(t => out.push(`  ✓ [${t.day}] ${t.title} (${t.mins}м)`));
+      out.push('--- Незакрытые ---');
+      open.forEach(t => out.push(`  • [${t.day}] ${t.title} (${t.mins}м)${t.desc ? ' — ' + t.desc.replace(/\n/g, ' ') : ''}`));
+      out.push('');
+      out.push('2. КОМАНДА:');
+      state.team.forEach(m => out.push(`  • ${m.name} [${m.status}]: ${m.focus} | шаг: ${m.next}`));
+      out.push('');
+      out.push('3. ФИНАНСЫ:');
+      state.finance.forEach(f => {
+        const pct = f.plan > 0 ? Math.round((f.fact / f.plan) * 100) : 0;
+        out.push(`  • ${f.name}: ${f.fact} / ${f.plan} (${pct}%)`);
+      });
+      out.push('');
+      out.push('4. ПРОЕКТЫ:');
+      state.projects.forEach(p => out.push(`  • ${p.name} [${p.stage} · ${p.progress}%] — шаг: ${p.next}`));
+      return out.join('\n');
+    }
+
+    function copyWeeklyPlan() {
+      copyText(buildWeeklyText(), '📋 Полный план недели скопирован!');
+    }
+
+    function copyFridayReport() {
+      copyText(buildFridayReportText(), '📊 Сводка на пятницу скопирована!');
+    }
+
+    async function sendFridayToTelegram() {
+      if (!config.tgToken || !config.tgChat) {
+        toast('Укажи Bot Token и Chat ID в настройках (⚙️)');
+        openSettingsModal();
+        return;
+      }
+      const text = buildFridayReportText();
+      // Telegram limit is 4096 chars per message
+      const chunks = [];
+      for (let i = 0; i < text.length; i += 3900) chunks.push(text.slice(i, i + 3900));
+      try {
+        for (const chunk of chunks) {
+          const res = await fetch(`https://api.telegram.org/bot${config.tgToken}/sendMessage`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ chat_id: config.tgChat, text: chunk })
+          });
+          if (!res.ok) throw new Error('TG HTTP ' + res.status);
+        }
+        toast('✈️ Сводка отправлена в Telegram!');
+      } catch (e) {
+        toast('Не удалось отправить в Telegram (проверь токен/VPN)');
+      }
+    }
+
+    function renderAll() {
+      renderWeeksBar();
+      renderHeader();
+      renderTeam();
+      renderRecurring();
+      renderDays();
+      renderBacklog();
+      renderLera();
+      renderFinance();
+      renderProjects();
+      setTab(state.activeTab || 'week');
+    }
+
+    // Keyboard shortcuts
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeTaskModal();
+        closeCarryModal();
+        closeSettingsModal();
+      }
+    });
+
+    // Auto-pull when returning to tab (picks up tasks added from Telegram bot)
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && hasGitHubSync() && !isSyncing) {
+        pullFromGitHub(true);
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      initTelegramWebApp();
+      checkSetupHash();
+      renderAll();
+      const localOk = await checkLocalPreviewServer();
+      if (!localOk && hasGitHubSync()) {
+        await pullFromGitHub(true);
+      } else if (!localOk) {
+        setSaveStatus('○ Локально (настрой ⚙️)', 'warn');
+      }
+    });
+  </script>
+</body>
+</html>
